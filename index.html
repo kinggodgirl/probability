@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>확률 체험 웹페이지</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --light-gray: #f8f9fa;
+            --dark-gray: #343a40;
+            --text-color: #212529;
+            --white: #ffffff;
+            --green: #28a745;
+            --red: #dc3545;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            background-color: var(--light-gray);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 1rem 0;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        nav {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            justify-content: center;
+            background-color: var(--white);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-top: 1rem;
+            border-radius: 10px;
+        }
+
+        .tab {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .tab:hover {
+            background-color: var(--light-gray);
+        }
+
+        .tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        main {
+            width: 100%;
+            max-width: 800px;
+            padding: 1rem;
+            box-sizing: border-box;
+        }
+
+        .experiment {
+            display: none;
+            background-color: var(--white);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .experiment.active {
+            display: block;
+        }
+
+        .experiment h2 {
+            margin-top: 0;
+            font-size: 1.5rem;
+            color: var(--dark-gray);
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .controls, .result-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        input[type="number"], select {
+            padding: 0.5rem;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--white);
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .chart-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 1rem auto;
+        }
+
+        .info-text {
+            text-align: center;
+            font-size: 1rem;
+            color: #666;
+            padding: 0.5rem;
+            background-color: var(--light-gray);
+            border-radius: 8px;
+        }
+
+        /* Monty Hall Specific */
+        .doors {
+            display: flex;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            justify-content: center;
+        }
+
+        .door {
+            width: 100px;
+            height: 150px;
+            border: 3px solid #8B4513;
+            background-color: #D2691E;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            font-weight: bold;
+            color: white;
+            transition: transform 0.2s;
+        }
+        
+        .door:hover {
+            transform: scale(1.05);
+        }
+
+        .door.selected {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 15px var(--primary-color);
+        }
+        
+        .door.open {
+            background-color: #eee;
+        }
+
+        .monty-choices button {
+            background-color: var(--green);
+        }
+        .monty-choices button + button {
+            background-color: var(--red);
+        }
+
+        /* Dice Battle Specific */
+        .dice-battle-container {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            gap: 2rem;
+        }
+        .player-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .player-section h3 { margin-bottom: 0.5rem; }
+        .prediction-inputs input {
+            width: 40px;
+            text-align: center;
+        }
+        .dice-animation {
+            display: flex;
+            gap: 1rem;
+            font-size: 3rem;
+            margin: 1rem 0;
+        }
+        #dice-result-display {
+            font-weight: bold;
+        }
+        #dice-winner {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .close-button {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        @media (max-width: 600px) {
+            nav {
+                flex-direction: column;
+                border-radius: 0;
+            }
+            .tab {
+                border-bottom: 1px solid #eee;
+            }
+            .tab.active {
+                border-bottom-color: var(--primary-color);
+            }
+            .experiment {
+                padding: 1rem;
+            }
+            .dice-battle-container {
+                flex-direction: column;
+            }
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        .shaking {
+            animation: shake 0.5s;
+        }
+        .shaking {
+            animation: shake 0.5s;
+        }
+
+/* Additional styles from 1/style.css */
+.card {
+    border: none;
+}
+
+.chart-container {
+    position: relative;
+    height: 40vh;
+    min-height: 300px;
+}
+
+.table th, .table td {
+    vertical-align: middle;
+    text-align: center;
+}
+
+.progress {
+    height: 20px;
+    font-size: 0.8rem;
+}
+
+.fw-bold {
+    font-weight: 600 !important;
+}
+
+/* Coin Animation */
+#animation-container {
+    min-height: 120px; /* Minimum height to prevent layout shifts */
+    height: auto; /* Allow height to adjust based on content */
+    perspective: 1000px;
+}
+
+#items-wrapper {
+    gap: 15px; /* Space between items */
+    padding: 10px;
+}
+
+.coin {
+    width: 60px;
+    height: 60px;
+    position: relative;
+    transform-style: preserve-3d;
+    margin: 5px;
+    /* transition removed for animation control */
+}
+
+.coin .front, .coin .back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1rem;
+    color: white;
+    border-radius: 50%;
+}
+
+.coin .front {
+    background-color: #ffc107; /* Gold */
+    transform: translateZ(1px);
+}
+
+.coin .back {
+    background-color: #adb5bd; /* Silver */
+    transform: rotateY(180deg) translateZ(1px);
+}
+
+.spin-to-heads { animation: spin-to-heads 1.5s ease-out forwards; }
+.spin-to-tails { animation: spin-to-tails 1.5s ease-out forwards; }
+
+@keyframes spin-to-heads {
+    from { transform: rotateY(0deg); }
+    to { transform: rotateY(1080deg); }
+}
+
+@keyframes spin-to-tails {
+    from { transform: rotateY(0deg); }
+    to { transform: rotateY(1260deg); }
+}
+
+/* Dice Animation */
+.dice {
+    width: 50px;
+    height: 50px;
+    position: relative;
+    transform-style: preserve-3d;
+    margin: 10px;
+    /* transition removed for animation control */
+}
+
+.dice .face {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    background: #fff;
+    border: 1px solid #999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    color: #333;
+}
+
+.face-1 { transform: rotateY(0deg) translateZ(25px); }
+.face-2 { transform: rotateY(90deg) translateZ(25px); }
+.face-3 { transform: rotateY(180deg) translateZ(25px); }
+.face-4 { transform: rotateY(-90deg) translateZ(25px); }
+.face-5 { transform: rotateX(90deg) translateZ(25px); }
+.face-6 { transform: rotateX(-90deg) translateZ(25px); }
+
+.roll-to-face-1 { animation: roll-to-face-1 1.5s ease-out forwards; }
+.roll-to-face-2 { animation: roll-to-face-2 1.5s ease-out forwards; }
+.roll-to-face-3 { animation: roll-to-face-3 1.5s ease-out forwards; }
+.roll-to-face-4 { 100% { transform: rotateX(720deg) rotateY(1170deg) rotateZ(0deg); } }
+.roll-to-face-5 { 100% { transform: rotateX(990deg) rotateY(1080deg) rotateZ(0deg); } }
+.roll-to-face-6 { 100% { transform: rotateX(810deg) rotateY(1080deg) rotateZ(0deg); } }
+
+@keyframes roll-to-face-1 { 100% { transform: rotateX(720deg) rotateY(1080deg) rotateZ(0deg); } }
+@keyframes roll-to-face-2 { 100% { transform: rotateX(720deg) rotateY(990deg) rotateZ(0deg); } }
+@keyframes roll-to-face-3 { 100% { transform: rotateX(720deg) rotateY(900deg) rotateZ(0deg); } }
+@keyframes roll-to-face-4 { 100% { transform: rotateX(720deg) rotateY(1170deg) rotateZ(0deg); } }
+@keyframes roll-to-face-5 { 100% { transform: rotateX(990deg) rotateY(1080deg) rotateZ(0deg); } }
+@keyframes roll-to-face-6 { 100% { transform: rotateX(810deg) rotateY(1080deg) rotateZ(0deg); } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>확률 체험 웹페이지</h1>
+    </header>
+
+    <nav>
+        <div class="tab active" data-tab="coin-flip">🪙 동전 던지기</div>
+        <div class="tab" data-tab="monty-hall">🚪 몬티홀 문제</div>
+        <div class="tab" data-tab="dice-battle">🎲 주사위 대결</div>
+        <div class="tab" data-tab="statistical-prob">📊 통계적 확률 체험</div>
+    </nav>
+
+    <main>
+        <!-- 1단계: 동전던지기 실험 -->
+        <section id="coin-flip" class="experiment active">
+            <h2>1. 동전 던지기 실험</h2>
+            <div class="controls">
+                <div class="input-group">
+                    <select id="coin-flip-count">
+                        <option value="10">10회</option>
+                        <option value="100">100회</option>
+                        <option value="1000">1000회</option>
+                        <option value="10000">10000회</option>
+                    </select>
+                    <button id="start-coin-flip">시작</button>
+                </div>
+            </div>
+            <div class="result-area">
+                <div id="coin-animation-container" style="height: 100px; perspective: 1000px; margin-bottom: 1rem; display: none;">
+                    <div id="coin" style="width: 100px; height: 100px; position: relative; transform-style: preserve-3d; transition: transform 0.8s; transform-origin: center;">
+                        <div class="coin-face coin-front" style="position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; background-color: #FFD700; color: #B8860B; font-weight: bold;">앞</div>
+                        <div class="coin-face coin-back" style="position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; transform: rotateY(180deg); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; background-color: #C0C0C0; color: #6c757d; font-weight: bold;">뒤</div>
+                    </div>
+                </div>
+                <p id="coin-result-text">결과: 앞면 0회, 뒷면 0회</p>
+                <div class="chart-container">
+                    <canvas id="coin-chart"></canvas>
+                </div>
+                <p class="info-text">수학적 확률: 앞면 50%, 뒷면 50%</p>
+                <p id="coin-info" class="info-text">시행 횟수가 많을수록 결과는 수학적 확률에 가까워집니다.</p>
+                <button id="coin-explanation-btn" style="margin-top: 1rem;">확률 해설</button>
+            </div>
+        </section>
+
+        <!-- 2단계: 몬티홀 문제 체험 -->
+        <section id="monty-hall" class="experiment">
+            <h2>2. 몬티홀 문제 체험</h2>
+            <div class="result-area">
+                <p id="monty-instruction">자동차를 찾으세요! 문 하나를 선택하세요.</p>
+                <div class="doors">
+                    <div class="door" data-door="1">1</div>
+                    <div class="door" data-door="2">2</div>
+                    <div class="door" data-door="3">3</div>
+                </div>
+                <div id="monty-choices" class="controls" style="display: none;">
+                    <p>선택을 바꾸시겠습니까?</p>
+                    <button id="monty-stay">유지</button>
+                    <button id="monty-switch">바꾸기</button>
+                </div>
+                <p id="monty-result"></p>
+                <button id="monty-reset" style="display: none;">다시하기</button>
+                <div class="chart-container" style="margin-top: 2rem;">
+                    <p>누적 승률</p>
+                    <canvas id="monty-chart"></canvas>
+                </div>
+                <button id="monty-explanation-btn">해설 보기</button>
+            </div>
+        </section>
+
+        <!-- 3단계: 주사위 예측 대결 -->
+        <section id="dice-battle" class="experiment">
+            <h2>3. 주사위 예측 대결</h2>
+            <div class="dice-battle-container">
+                <div class="player-section">
+                    <h3>플레이어 1 예측</h3>
+                    <div class="prediction-inputs" id="player1-preds">
+                        <input type="number" min="2" max="12"> <input type="number" min="2" max="12"> <input type="number" min="2" max="12">
+                        <input type="number" min="2" max="12"> <input type="number" min="2" max="12"> <input type="number" min="2" max="12">
+                    </div>
+                </div>
+                <div class="player-section">
+                    <h3>플레이어 2 예측</h3>
+                    <div class="prediction-inputs" id="player2-preds">
+                        <input type="number" min="2" max="12"> <input type="number" min="2" max="12"> <input type="number" min="2" max="12">
+                        <input type="number" min="2" max="12"> <input type="number" min="2" max="12"> <input type="number" min="2" max="12">
+                    </div>
+                </div>
+            </div>
+            <div class="controls" style="margin-top: 1.5rem;">
+                <button id="start-dice-battle">게임 시작</button>
+            </div>
+            <div class="result-area">
+                <div class="dice-animation">
+                    <span id="dice1"></span>
+                    <span id="dice2"></span>
+                </div>
+                <p id="dice-result-display"></p>
+                <p id="dice-scores"></p>
+                <p id="dice-winner"></p>
+                <button id="dice-reset" style="display: none;">다시하기</button>
+                <button id="dice-explanation-btn" style="margin-top: 1rem;">확률 해설</button>
+            </div>
+             <div class="chart-container">
+                <p>주사위 합 확률 분포</p>
+                <canvas id="dice-prob-chart"></canvas>
+            </div>
+        </section>
+
+        <section id="statistical-prob" class="experiment">
+            <h2>4. 수학적 확률과 통계적 확률 체험</h2>
+            <!-- Simulation Setup -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h3 class="h4 mb-3">1. 시뮬레이션 선택 및 설정</h3>
+                    <div class="row align-items-end">
+                        <!-- Simulation Type -->
+                        <div class="col-md-4 mb-3">
+                            <label for="simulationType" class="form-label">확률 모델 선택</label>
+                            <select id="simulationType" class="form-select">
+                                <option value="coin">동전 던지기 (앞/뒤)</option>
+                                <option value="dice">주사위 굴리기 (1-6)</option>
+                            </select>
+                        </div>
+                        <!-- Number of Trials -->
+                        <div class="col-md-4 mb-3">
+                            <label for="trialsInput" class="form-label">시행 횟수 입력</label>
+                            <input type="number" id="trialsInput" class="form-control" value="100" min="1" max="1000000">
+                        </div>
+                        <!-- Action Buttons -->
+                        <div class="col-md-4 mb-3 d-flex justify-content-start justify-content-md-end align-items-end">
+                            <button id="runOnceBtn" class="btn btn-secondary me-2">1회 실행</button>
+                            <button id="runBtn" class="btn btn-primary">실행</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Animation Display -->
+            <div id="animation-container" class="d-flex justify-content-center align-items-center my-4">
+                <div id="items-wrapper" class="d-flex flex-wrap justify-content-center align-items-center">
+                    <!-- Items (coins/dice) will be dynamically generated here -->
+                </div>
+            </div>
+
+            <!-- Simulation Results -->
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="h4 mb-0">2. 시뮬레이션 결과</h3>
+                        <button id="resetBtn" class="btn btn-outline-danger">초기화</button>
+                    </div>
+                    <p class="text-muted">총 시행 횟수: <span id="totalTrials">0</span></p>
+                    
+                    <!-- Chart -->
+                    <div class="chart-container mb-4">
+                        <canvas id="probabilityChart"></canvas>
+                    </div>
+
+                    <!-- Result Table -->
+                    <div id="resultsTableContainer">
+                        <!-- Table will be dynamically generated here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal for explanations -->
+    <div id="explanation-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <p id="modal-text"></p>
+        </div>
+    </div>
+
+        <script>
+
+            document.addEventListener('DOMContentLoaded', () => {
+
+                // --- 공통 UI 로직 ---
+
+                const tabs = document.querySelectorAll('.tab');
+
+                const experiments = document.querySelectorAll('.experiment');
+
+                const modal = document.getElementById('explanation-modal');
+
+                const modalText = document.getElementById('modal-text');
+
+                const closeModal = document.querySelector('.close-button');
+
+    
+
+                tabs.forEach(tab => {
+
+                    tab.addEventListener('click', () => {
+
+                        tabs.forEach(t => t.classList.remove('active'));
+
+                        tab.classList.add('active');
+
+    
+
+                        const target = tab.getAttribute('data-tab');
+
+                        experiments.forEach(exp => {
+
+                            if (exp.id === target) {
+
+                                exp.classList.add('active');
+
+                            } else {
+
+                                exp.classList.remove('active');
+
+                            }
+
+                        });
+
+                    });
+
+                });
+
+                
+
+                closeModal.onclick = () => modal.style.display = "none";
+
+                window.onclick = (event) => {
+
+                    if (event.target == modal) {
+
+                        modal.style.display = "none";
+
+                    }
+
+                };
+
+    
+
+                function showModal(text) {
+
+                    modalText.innerHTML = text;
+
+                    modal.style.display = "block";
+
+                }
+
+    
+
+                // --- 1. 동전 던지기 로직 ---
+
+                const coinFlipBtn = document.getElementById('start-coin-flip');
+
+                const coinResultText = document.getElementById('coin-result-text');
+
+                const coinFlipCountSelect = document.getElementById('coin-flip-count');
+
+                const coinAnimationContainer = document.getElementById('coin-animation-container');
+
+                const coinEl = document.getElementById('coin');
+
+                const coinExplanationBtn = document.getElementById('coin-explanation-btn');
+
+                let coinChart;
+
+                const sleep = ms => new Promise(res => setTimeout(res, ms));
+
+    
+
+                coinFlipBtn.addEventListener('click', async () => {
+
+                    const count = parseInt(coinFlipCountSelect.value);
+
+                    coinFlipBtn.disabled = true;
+
+                    coinFlipBtn.textContent = '진행 중...';
+
+                    let heads = 0;
+
+                    let tails = 0;
+
+    
+
+                    if (count === 10) {
+
+                        coinAnimationContainer.style.display = 'block';
+
+                        let currentRotation = 0;
+
+                        
+
+                        for (let i = 0; i < 10; i++) {
+
+                            const isHeads = Math.random() < 0.5;
+
+                            const rotationAmount = (360 * 4) + (isHeads ? 0 : 180);
+
+                            currentRotation += rotationAmount;
+
+                            coinEl.style.transform = `rotateY(${currentRotation}deg)`;
+
+                            
+
+                            await sleep(1000); 
+
+    
+
+                            if (isHeads) {
+
+                                heads++;
+
+                            }
+
+                            else {
+
+                                tails++;
+
+                            }
+
+                            coinResultText.textContent = `결과: 앞면 ${heads}회, 뒷면 ${tails}회 (${i + 1}/10)`;
+
+                            updateCoinChart(heads, tails);
+
+                        }
+
+                        coinResultText.textContent = `최종 결과: 앞면 ${heads}회, 뒷면 ${tails}회`;
+
+    
+
+                    } else {
+
+                        coinAnimationContainer.style.display = 'none';
+
+                        for (let i = 0; i < count; i++) {
+
+                            if (Math.random() < 0.5) {
+
+                                heads++;
+
+                            } else {
+
+                                tails++;
+
+                            }
+
+                        }
+
+                        coinResultText.textContent = `결과: 앞면 ${heads}회, 뒷면 ${tails}회`;
+
+                        updateCoinChart(heads, tails);
+
+                    }
+
+                    
+
+                    coinFlipBtn.disabled = false;
+
+                    coinFlipBtn.textContent = '시작';
+
+                });
+
+                
+
+                coinExplanationBtn.addEventListener('click', () => {
+
+                    showModal("<strong>큰 수의 법칙:</strong><br>동전을 적게 던지면 우연에 의해 앞면이나 뒷면이 더 많이 나올 수 있습니다. 하지만 수천, 수만 번처럼 던지는 횟수를 크게 늘릴수록, 결과는 수학적 확률인 1/2(50%)에 점점 가까워집니다.");
+
+                });
+
+    
+
+                function updateCoinChart(heads, tails) {
+
+                    const ctx = document.getElementById('coin-chart').getContext('2d');
+
+                    if (coinChart) {
+
+                        coinChart.destroy();
+
+                    }
+
+                    coinChart = new Chart(ctx, {
+
+                        type: 'bar',
+
+                        data: {
+
+                            labels: ['앞면', '뒷면'],
+
+                            datasets: [{
+
+                                label: '횟수',
+
+                                data: [heads, tails],
+
+                                backgroundColor: ['#FFD700', '#C0C0C0'],
+
+                                borderColor: ['#B8860B', '#A9A9A9'],
+
+                                borderWidth: 1
+
+                            }]
+
+                        },
+
+                        options: {
+
+                            scales: {
+
+                                y: { beginAtZero: true }
+
+                            },
+
+                            plugins: {
+
+                                legend: { display: false }
+
+                            }
+
+                        }
+
+                    });
+
+                }
+
+                updateCoinChart(0, 0); // 초기 차트
+
+    
+
+                // --- 2. 몬티홀 문제 로직 ---
+
+                const montyInstruction = document.getElementById('monty-instruction');
+
+                const doors = document.querySelectorAll('.door');
+
+                const montyChoices = document.getElementById('monty-choices');
+
+                const montyStayBtn = document.getElementById('monty-stay');
+
+                const montySwitchBtn = document.getElementById('monty-switch');
+
+                const montyResult = document.getElementById('monty-result');
+
+                const montyResetBtn = document.getElementById('monty-reset');
+
+                const montyExplanationBtn = document.getElementById('monty-explanation-btn');
+
+                let montyChart;
+
+    
+
+                let playerChoice, carDoor, openedDoor;
+
+                let montyStats = { stayWins: 0, switchWins: 0, totalStay: 0, totalSwitch: 0 };
+
+    
+
+                function initMontyHall() {
+
+                    carDoor = Math.floor(Math.random() * 3) + 1;
+
+                    playerChoice = null;
+
+                    openedDoor = null;
+
+    
+
+                    doors.forEach((door, i) => {
+
+                        door.innerHTML = `${i + 1}`;
+
+                        door.classList.remove('selected', 'open');
+
+                        door.style.cursor = 'pointer';
+
+                    });
+
+    
+
+                    montyInstruction.textContent = '자동차를 찾으세요! 문 하나를 선택하세요.';
+
+                    montyResult.textContent = '';
+
+                    montyChoices.style.display = 'none';
+
+                    montyResetBtn.style.display = 'none';
+
+                }
+
+    
+
+                doors.forEach(door => {
+
+                    door.addEventListener('click', () => {
+
+                        if (playerChoice) return;
+
+                        playerChoice = parseInt(door.dataset.door);
+
+                        door.classList.add('selected');
+
+                        montyInstruction.textContent = `문 ${playerChoice}번을 선택했습니다.`;
+
+                        
+
+                        setTimeout(hostOpensDoor, 1000);
+
+                    });
+
+                });
+
+    
+
+                function hostOpensDoor() {
+
+                    let hostOptions = [1, 2, 3].filter(d => d !== playerChoice && d !== carDoor);
+
+                    openedDoor = hostOptions[Math.floor(Math.random() * hostOptions.length)];
+
+                    
+
+                    const openedDoorEl = document.querySelector(`.door[data-door='${openedDoor}']`);
+
+                    openedDoorEl.classList.add('open');
+
+                    openedDoorEl.innerHTML = '🐐';
+
+                    openedDoorEl.style.cursor = 'default';
+
+    
+
+                    montyInstruction.textContent = `제가 염소가 있는 ${openedDoor}번 문을 열었습니다. 선택을 바꾸시겠습니까?`;
+
+                    montyChoices.style.display = 'flex';
+
+                }
+
+    
+
+                montyStayBtn.addEventListener('click', () => resolveMonty(false));
+
+                montySwitchBtn.addEventListener('click', () => resolveMonty(true));
+
+                montyResetBtn.addEventListener('click', initMontyHall);
+
+                
+
+                montyExplanationBtn.addEventListener('click', () => {
+
+                    showModal("<strong>몬티홀 문제:</strong><br>사회자가 염소가 있는 문을 하나 열어준 뒤, 처음 선택을 바꾸는 것이 바꾸지 않는 것보다 자동차를 선택할 확률이 2배 높습니다. 처음 선택이 맞을 확률은 1/3이지만, 바꿨을 때 맞을 확률은 2/3가 됩니다.");
+
+                });
+
+    
+
+                function resolveMonty(switched) {
+
+                    const finalChoice = switched ? [1, 2, 3].find(d => d !== playerChoice && d !== openedDoor) : playerChoice;
+
+                    const won = finalChoice === carDoor;
+
+    
+
+                    if (switched) {
+
+                        montyStats.totalSwitch++;
+
+                        if (won) montyStats.switchWins++;
+
+                    } else {
+
+                        montyStats.totalStay++;
+
+                        if (won) montyStats.stayWins++;
+
+                    }
+
+    
+
+                    showAllDoors(won, finalChoice);
+
+                    updateMontyChart();
+
+                    montyChoices.style.display = 'none';
+
+                    montyResetBtn.style.display = 'inline-block';
+
+                }
+
+                
+
+                function showAllDoors(won, finalChoice) {
+
+                     doors.forEach(door => {
+
+                        const doorNum = parseInt(door.dataset.door);
+
+                        if (doorNum === carDoor) {
+
+                            door.innerHTML = '🚗';
+
+                        } else {
+
+                            door.innerHTML = '🐐';
+
+                        }
+
+                        door.classList.add('open');
+
+                        if (doorNum === finalChoice) {
+
+                            door.classList.add('selected');
+
+                        }
+
+                        else {
+
+                            door.classList.remove('selected');
+
+                        }
+
+                    });
+
+                    montyResult.textContent = won ? `축하합니다! 자동차를 찾았습니다! 🚗` : `아쉽네요. 염소입니다. 🐐`;
+
+                    montyInstruction.textContent = `최종 선택: ${finalChoice}번 문`;
+
+                }
+
+    
+
+                function updateMontyChart() {
+
+                    const ctx = document.getElementById('monty-chart').getContext('2d');
+
+                    const stayWinRate = montyStats.totalStay > 0 ? (montyStats.stayWins / montyStats.totalStay) * 100 : 0;
+
+                    const switchWinRate = montyStats.totalSwitch > 0 ? (montyStats.switchWins / montyStats.totalSwitch) * 100 : 0;
+
+    
+
+                    if (montyChart) montyChart.destroy();
+
+                    montyChart = new Chart(ctx, {
+
+                        type: 'bar',
+
+                        data: {
+
+                            labels: ['유지했을 때', '바꿨을 때'],
+
+                            datasets: [{
+
+                                label: '승률 (%)',
+
+                                data: [stayWinRate, switchWinRate],
+
+                                backgroundColor: ['#dc3545', '#28a745']
+
+                            }]
+
+                        },
+
+                        options: {
+
+                            scales: { y: { beginAtZero: true, max: 100 } },
+
+                            plugins: { legend: { display: false } }
+
+                        }
+
+                    });
+
+                }
+
+                initMontyHall();
+
+                updateMontyChart();
+
+    
+
+                // --- 3. 주사위 대결 로직 ---
+
+                const diceBattleBtn = document.getElementById('start-dice-battle');
+
+                const diceResetBtn = document.getElementById('dice-reset');
+
+                const diceExplanationBtn = document.getElementById('dice-explanation-btn');
+
+                const p1Inputs = document.querySelectorAll('#player1-preds input');
+
+                const p2Inputs = document.querySelectorAll('#player2-preds input');
+
+                const dice1El = document.getElementById('dice1');
+
+                const dice2El = document.getElementById('dice2');
+
+                const diceResultDisplay = document.getElementById('dice-result-display');
+
+                const diceScoresEl = document.getElementById('dice-scores');
+
+                const diceWinnerEl = document.getElementById('dice-winner');
+
+                const diceFaces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
+    
+
+                diceBattleBtn.addEventListener('click', runDiceBattle);
+
+                diceResetBtn.addEventListener('click', resetDiceBattle);
+
+                diceExplanationBtn.addEventListener('click', () => {
+
+                    showModal("<strong>주사위 합의 비밀:</strong><br>주사위 2개를 던져 합이 7이 나올 확률이 가장 높습니다. (1+6, 2+5, 3+4, 4+3, 5+2, 6+1 등 6가지 경우의 수). 반면 합이 2(1+1)나 12(6+6)가 나올 경우는 각각 하나뿐이라 확률이 가장 낮습니다. 그래서 가운데 숫자를 예측하는 것이 유리할 수 있어요!");
+
+                });
+
+    
+
+                function runDiceBattle() {
+
+                    const p1Preds = Array.from(p1Inputs).map(i => parseInt(i.value));
+
+                    const p2Preds = Array.from(p2Inputs).map(i => parseInt(i.value));
+
+    
+
+                    if (p1Preds.some(isNaN) || p2Preds.some(isNaN)) {
+
+                        alert('모든 예측값을 입력해주세요.');
+
+                        return;
+
+                    }
+
+                    
+
+                    diceBattleBtn.disabled = true;
+
+                    diceBattleBtn.textContent = '진행 중...';
+
+                    let p1Score = 0, p2Score = 0;
+
+                    let round = 0;
+
+                    let resultsHTML = '<h4>게임 결과</h4>';
+
+                    diceResultDisplay.innerHTML = resultsHTML;
+
+                    diceWinnerEl.textContent = '';
+
+    
+
+    
+
+                    const interval = setInterval(() => {
+
+                        if (round >= 6) {
+
+                            clearInterval(interval);
+
+                            diceScoresEl.textContent = `최종 점수: 플레이어1 ${p1Score}점 vs 플레이어2 ${p2Score}점`;
+
+                            if (p1Score > p2Score) diceWinnerEl.textContent = '🏆 플레이어 1 승리!';
+
+                            else if (p2Score > p1Score) diceWinnerEl.textContent = '🏆 플레이어 2 승리!';
+
+                            else diceWinnerEl.textContent = '무승부!';
+
+                            diceResetBtn.style.display = 'inline-block';
+
+                            diceBattleBtn.textContent = '게임 시작';
+
+                            return;
+
+                        }
+
+    
+
+                        [dice1El, dice2El].forEach(el => {
+
+                            el.classList.remove('shaking');
+
+                            void el.offsetWidth; // Reflow to restart animation
+
+                            el.classList.add('shaking');
+
+                        });
+
+                        
+
+                        setTimeout(() => {
+
+                            const d1 = Math.floor(Math.random() * 6);
+
+                            const d2 = Math.floor(Math.random() * 6);
+
+                            const sum = d1 + d2 + 2;
+
+    
+
+                            dice1El.textContent = diceFaces[d1];
+
+                            dice2El.textContent = diceFaces[d2];
+
+                            
+
+                            let roundResult = `${round + 1}회차 (결과: ${sum}): `;
+
+                            
+
+                            if (p1Preds[round] === sum) { p1Score++; roundResult += ' P1 맞춤! '; }
+
+                            if (p2Preds[round] === sum) { p2Score++; roundResult += ' P2 맞춤! '; }
+
+                            
+
+                            resultsHTML += `<p>${roundResult}</p>`;
+
+                            diceResultDisplay.innerHTML = resultsHTML;
+
+                            diceScoresEl.textContent = `현재 점수: P1 ${p1Score}점 vs P2 ${p2Score}점`;
+
+                            
+
+                            round++;
+
+                        }, 500); // Corresponds to animation duration
+
+    
+
+                    }, 2000);
+
+                }
+
+                
+
+                function resetDiceBattle() {
+
+                    p1Inputs.forEach(i => i.value = '');
+
+                    p2Inputs.forEach(i => i.value = '');
+
+                    diceResultDisplay.innerHTML = '';
+
+                    diceScoresEl.textContent = '';
+
+                    diceWinnerEl.textContent = '';
+
+                    dice1El.textContent = '';
+
+                    dice2El.textContent = '';
+
+                    diceBattleBtn.disabled = false;
+
+                    diceResetBtn.style.display = 'none';
+
+                }
+
+                
+
+                function drawDiceProbChart() {
+
+                    const ctx = document.getElementById('dice-prob-chart').getContext('2d');
+
+                    const labels = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+                    const probabilities = [1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1].map(p => (p/36)*100);
+
+                    new Chart(ctx, {
+
+                        type: 'bar',
+
+                        data: {
+
+                            labels: labels,
+
+                            datasets: [{
+
+                                label: '나올 확률 (%)',
+
+                                data: probabilities,
+
+                                backgroundColor: 'rgba(0, 123, 255, 0.5)',
+
+                                borderColor: 'rgba(0, 123, 255, 1)',
+
+                                borderWidth: 1
+
+                            }]
+
+                        },
+
+                        options: {
+
+                            scales: { y: { beginAtZero: true, ticks: { callback: value => value + '%' } } },
+
+                            plugins: { legend: { display: false } }
+
+                        }
+
+                    });
+
+                }
+
+                                drawDiceProbChart();
+
+                
+
+                                // --- 4. 수학적 확률과 통계적 확률 체험 로직 ---
+
+                                // DOM Elements
+
+                                const statisticalProbSimulationTypeSelect = document.getElementById('simulationType');
+
+                                const statisticalProbTrialsInput = document.getElementById('trialsInput');
+
+                                const statisticalProbRunBtn = document.getElementById('runBtn');
+
+                                const statisticalProbRunOnceBtn = document.getElementById('runOnceBtn');
+
+                                const statisticalProbResetBtn = document.getElementById('resetBtn');
+
+                                const statisticalProbTotalTrialsSpan = document.getElementById('totalTrials');
+
+                                const statisticalProbResultsTableContainer = document.getElementById('resultsTableContainer');
+
+                                const statisticalProbChartCanvas = document.getElementById('probabilityChart');
+
+                                const statisticalProbAnimationContainer = document.getElementById('animation-container');
+
+                                const statisticalProbItemsWrapper = document.getElementById('items-wrapper');
+
+                
+
+                                // State
+
+                                let statisticalProbState = { // Renamed to avoid conflict
+
+                                    simulationType: 'coin',
+
+                                    totalTrials: 0,
+
+                                    outcomes: {},
+
+                                    chart: null,
+
+                                };
+
+                
+
+                                const STATISTICAL_PROB_MAX_ANIMATED_ITEMS = 30; // Renamed to avoid conflict
+
+                
+
+                                const STATISTICAL_PROB_SIMULATION_CONFIG = { // Renamed to avoid conflict
+
+                                    coin: { name: '동전 던지기', outcomes: ['앞면', '뒷면'] },
+
+                                    dice: { name: '주사위 굴리기', outcomes: ['1', '2', '3', '4', '5', '6'] },
+
+                                };
+
+                
+
+                                // --- Event Listeners ---
+
+                                statisticalProbSimulationTypeSelect.addEventListener('change', (e) => {
+
+                                    statisticalProbState.simulationType = e.target.value;
+
+                                    resetStatisticalProbSimulation();
+
+                                });
+
+                
+
+                                statisticalProbTrialsInput.addEventListener('input', () => {
+
+                                    renderStatisticalProbItems();
+
+                                });
+
+                
+
+                                statisticalProbRunBtn.addEventListener('click', () => {
+
+                                    const trials = parseInt(statisticalProbTrialsInput.value, 10);
+
+                                    if (trials > 0) runStatisticalProbSimulation(trials);
+
+                                });
+
+                
+
+                                statisticalProbRunOnceBtn.addEventListener('click', () => runStatisticalProbSimulation(1));
+
+                                statisticalProbResetBtn.addEventListener('click', () => resetStatisticalProbSimulation());
+
+                
+
+                                // --- Core Functions ---
+
+                                function initializeStatisticalProb() { // Renamed to avoid conflict
+
+                                    resetStatisticalProbSimulation();
+
+                                }
+
+                
+
+                                function resetStatisticalProbSimulation() { // Renamed to avoid conflict
+
+                                    const config = STATISTICAL_PROB_SIMULATION_CONFIG[statisticalProbState.simulationType];
+
+                                    statisticalProbState.totalTrials = 0;
+
+                                    statisticalProbState.outcomes = {};
+
+                                    config.outcomes.forEach(outcome => { statisticalProbState.outcomes[outcome] = 0; });
+
+                                    renderStatisticalProbItems();
+
+                                    updateStatisticalProbUI();
+
+                                }
+
+                
+
+                                function renderStatisticalProbItems() { // Renamed to avoid conflict
+
+                                    statisticalProbItemsWrapper.innerHTML = '';
+
+                                    const currentTrials = parseInt(statisticalProbTrialsInput.value, 10);
+
+                
+
+                                    if (currentTrials <= 0 || currentTrials > STATISTICAL_PROB_MAX_ANIMATED_ITEMS) {
+
+                                        statisticalProbAnimationContainer.style.display = 'none';
+
+                                        return;
+
+                                    }
+
+                                    
+
+                                    statisticalProbAnimationContainer.style.display = 'flex';
+
+                
+
+                                    for (let i = 0; i < currentTrials; i++) {
+
+                                        if (statisticalProbState.simulationType === 'coin') {
+
+                                            const coinDiv = document.createElement('div');
+
+                                            coinDiv.classList.add('coin');
+
+                                            coinDiv.innerHTML = '<div class="front">앞</div><div class="back">뒤</div>';
+
+                                            statisticalProbItemsWrapper.appendChild(coinDiv);
+
+                                        } else if (statisticalProbState.simulationType === 'dice') {
+
+                                            const diceDiv = document.createElement('div');
+
+                                            diceDiv.classList.add('dice');
+
+                                            diceDiv.innerHTML = [1, 2, 3, 4, 5, 6]
+
+                                                .map(n => `<div class="face face-${n}">${n}</div>`)
+
+                                                .join('');
+
+                                            statisticalProbItemsWrapper.appendChild(diceDiv);
+
+                                        }
+
+                                    }
+
+                                }
+
+                
+
+                                function runStatisticalProbSimulation(trials) { // Renamed to avoid conflict
+
+                                    const config = STATISTICAL_PROB_SIMULATION_CONFIG[statisticalProbState.simulationType];
+
+                                    const individualResults = [];
+
+                                    
+
+                                    // 1. Perform simulation and store individual results
+
+                                    statisticalProbState.totalTrials += trials;
+
+                                    for (let i = 0; i < trials; i++) {
+
+                                        const outcomeIndex = Math.floor(Math.random() * config.outcomes.length);
+
+                                        const result = config.outcomes[outcomeIndex];
+
+                                        individualResults.push(result);
+
+                                        statisticalProbState.outcomes[result]++;
+
+                                    }
+
+                
+
+                                    // 2. Animate if within limits
+
+                                    const items = statisticalProbItemsWrapper.children;
+
+                                    const canAnimate = trials > 0 && trials <= STATISTICAL_PROB_MAX_ANIMATED_ITEMS;
+
+                                    
+
+                                    if (canAnimate) {
+
+                                        const isCoin = statisticalProbState.simulationType === 'coin';
+
+                                        
+
+                                        for (let i = 0; i < items.length; i++) {
+
+                                            const item = items[i];
+
+                                            const result = individualResults[i];
+
+                
+
+                                            // Reset previous animation classes
+
+                                            item.className = isCoin ? 'coin' : 'dice';
+
+                                            void item.offsetWidth; // Force reflow
+
+                
+
+                                            // Add result-specific animation class
+
+                                            if (isCoin) {
+
+                                                const animClass = result === '앞면' ? 'spin-to-heads' : 'spin-to-tails';
+
+                                                item.classList.add(animClass);
+
+                                            } else { // Dice
+
+                                                const animClass = `roll-to-face-${result}`;
+
+                                                item.classList.add(animClass);
+
+                                            }
+
+                                        }
+
+                                    }
+
+                
+
+                                    // 3. Update UI after animation
+
+                                    const animationDuration = canAnimate ? 1500 : 0;
+
+                                    setTimeout(() => {
+
+                                        updateStatisticalProbUI();
+
+                                    }, animationDuration);
+
+                                }
+
+                
+
+                                // --- UI Update Functions ---
+
+                                function updateStatisticalProbUI() { // Renamed to avoid conflict
+
+                                    statisticalProbTotalTrialsSpan.textContent = statisticalProbState.totalTrials.toLocaleString();
+
+                                    renderStatisticalProbTable();
+
+                                    renderOrUpdateStatisticalProbChart();
+
+                                }
+
+                
+
+                                function renderStatisticalProbTable() { // Renamed to avoid conflict
+
+                                    const config = STATISTICAL_PROB_SIMULATION_CONFIG[statisticalProbState.simulationType];
+
+                                    const { outcomes, totalTrials } = statisticalProbState;
+
+                                    let tableHtml = `
+
+                                        <table class="table table-hover">
+
+                                            <thead class="table-light">
+
+                                                <tr><th>결과</th><th>횟수</th><th>통계적 확률</th></tr>
+
+                                            </thead>
+
+                                            <tbody>`;
+
+                                    config.outcomes.forEach(outcome => {
+
+                                        const count = outcomes[outcome];
+
+                                        const statisticalProb = totalTrials > 0 ? (count / totalTrials) : 0;
+
+                                        tableHtml += `
+
+                                            <tr>
+
+                                                <td class="fw-bold">${outcome}</td>
+
+                                                <td>${count.toLocaleString()}</td>
+
+                                                <td>${(statisticalProb * 100).toFixed(2)}%</td>
+
+                                            </tr>`;
+
+                                    });
+
+                                    tableHtml += `</tbody></table>`;
+
+                                    statisticalProbResultsTableContainer.innerHTML = tableHtml;
+
+                                }
+
+                
+
+                                function renderOrUpdateStatisticalProbChart() { // Renamed to avoid conflict
+
+                                    const config = STATISTICAL_PROB_SIMULATION_CONFIG[statisticalProbState.simulationType];
+
+                                    const labels = config.outcomes;
+
+                                    const statisticalData = labels.map(outcome => 
+
+                                        statisticalProbState.totalTrials > 0 ? (statisticalProbState.outcomes[outcome] / statisticalProbState.totalTrials) : 0
+
+                                    );
+
+                
+
+                                    if (statisticalProbState.chart) {
+
+                                        statisticalProbState.chart.data.labels = labels;
+
+                                        statisticalProbState.chart.data.datasets[0].data = statisticalData;
+
+                                        statisticalProbState.chart.update();
+
+                                    } else {
+
+                                        const ctx = statisticalProbChartCanvas.getContext('2d');
+
+                                        statisticalProbState.chart = new Chart(ctx, {
+
+                                            type: 'bar',
+
+                                            data: {
+
+                                                labels: labels,
+
+                                                datasets: [{
+
+                                                    label: '통계적 확률',
+
+                                                    data: statisticalData,
+
+                                                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+
+                                                    borderColor: 'rgba(54, 162, 235, 1)',
+
+                                                    borderWidth: 1
+
+                                                }]
+
+                                            },
+
+                                            options: {
+
+                                                responsive: true,
+
+                                                maintainAspectRatio: false,
+
+                                                scales: { y: { beginAtZero: true, ticks: { callback: (v) => v.toLocaleString(undefined, {style: 'percent'}) } } },
+
+                                                plugins: {
+
+                                                    legend: { display: false },
+
+                                                    tooltip: { callbacks: { label: (c) => `통계적 확률: ${(c.parsed.y * 100).toFixed(2)}%` } }
+
+                                                }
+
+                                            }
+
+                                        });
+
+                                    }
+
+                                }
+
+                
+
+                                // --- Initial Load ---
+
+                                initializeStatisticalProb();
+            });
+        </script>
+</body>
+</html>
