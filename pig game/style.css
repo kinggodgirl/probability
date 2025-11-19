@@ -1,0 +1,303 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: inherit;
+}
+
+html {
+  font-size: 62.5%;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 400;
+  height: 100vh;
+  color: #333;
+  background-image: linear-gradient(to top left, #3a7bd5 0%, #3a6073 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+main {
+  position: relative;
+  width: 110rem;
+  height: 70rem;
+  background-color: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 3rem 5rem rgba(0, 0, 0, 0.25);
+  border-radius: 9px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "top top"
+    "player0 player1";
+}
+
+.top-area {
+  grid-area: top;
+  text-align: center;
+  padding: 1rem;
+}
+
+.player {
+  padding: 4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: all 0.75s;
+  position: relative; /* Establish stacking context */
+  overflow-y: auto; /* Allow scrolling if content overflows */
+}
+.player--0 {
+  grid-area: player0;
+}
+.player--1 {
+  grid-area: player1;
+}
+
+
+.name {
+  font-size: 3.5rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  word-spacing: 2px;
+  font-weight: 300;
+  margin-bottom: 1rem;
+}
+
+.score {
+  font-size: 6rem;
+  font-weight: 300;
+  color: #2979ff;
+  margin-bottom: 2rem;
+}
+
+.player--active {
+  background-color: rgba(255, 255, 255, 0.4);
+}
+.player--active .name {
+  font-weight: 700;
+}
+.player--active .score {
+  font-weight: 400;
+}
+
+.current {
+  background-color: #2979ff;
+  opacity: 0.8;
+  border-radius: 9px;
+  color: #fff;
+  width: 80%;
+  padding: 1.5rem;
+  text-align: center;
+  transition: all 0.75s;
+  margin-bottom: 2rem;
+}
+
+.current-label {
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+  color: #ddd;
+}
+
+.current-score {
+  font-size: 1.8rem;
+  word-wrap: break-word;
+  min-height: 4rem;
+}
+
+/* Buttons */
+.btn {
+  color: #444;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 1.8rem;
+  text-transform: uppercase;
+  cursor: pointer;
+  font-weight: 400;
+  transition: all 0.2s;
+  background-color: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(10px);
+  padding: 0.7rem 2.5rem;
+  border-radius: 50rem;
+  box-shadow: 0 1.75rem 3.5rem rgba(0, 0, 0, 0.1);
+}
+
+.btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.15);
+}
+
+.btn:focus {
+  outline: none;
+}
+
+.btn--new {
+  position: absolute;
+  top: 4rem;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.btn--roll {
+  position: absolute;
+  top: 39.3rem;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.btn--confirm {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #2979ff;
+    color: white;
+    font-weight: 700;
+    transition: all 0.2s;
+}
+
+.btn--confirm:active {
+    transform: translateY(2px); /* Press effect */
+}
+
+.btn--confirm:disabled {
+    background-color: #ccc;
+    color: #888;
+    cursor: not-allowed;
+}
+
+
+/* Center Area */
+.dice {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 9rem;
+  box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.2);
+}
+#dice--1 { top: 16rem; }
+#dice--2 { top: 27rem; }
+
+.message {
+    font-size: 2rem;
+    color: #fff;
+    font-weight: 500;
+}
+
+.player--winner {
+  background-color: #002171;
+}
+.player--winner .name {
+  font-weight: 700;
+  color: #8e99f3;
+}
+
+.hidden {
+  display: none;
+}
+
+/* Number Selection */
+.selection-container {
+    width: 100%;
+    padding: 1rem;
+    padding-bottom: 7rem; /* Reserve space for button */
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 9px;
+    text-align: center;
+    /* flex-grow: 1; */ /* Removed */
+    display: flex;
+    flex-direction: column;
+    position: relative; /* Positioning context */
+}
+
+.selection-header {
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+}
+
+.selection-grid {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    gap: 0.5rem;
+    min-height: 18rem; /* Added to ensure space for bars */
+}
+
+.bar-chart-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-basis: 0;
+    flex-grow: 1;
+}
+
+.bar-chart-bar {
+    width: 80%;
+    height: 15rem; /* Max height for the bars */
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    background-color: rgba(255, 255, 255, 0.3);
+    border-radius: 5px 5px 0 0;
+    padding: 0.5rem 0;
+}
+
+.circle {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background-color: #2979ff;
+    margin-top: 0.2rem;
+    flex-shrink: 0;
+}
+
+.circle--hit {
+    background-color: #f8f32b; /* A bright yellow for hit */
+}
+
+.bar-chart-label {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-top: 0.5rem;
+}
+
+.bar-chart-controls {
+    margin-top: 0.5rem;
+}
+
+.bar-chart-controls button {
+    font-size: 1.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: 1px solid #888;
+    cursor: pointer;
+    margin: 0 0.2rem;
+}
+
+.roll-history-container {
+    width: 100%;
+    text-align: center;
+    padding: 0.5rem;
+}
+
+.roll-history-container h3 {
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: #eee;
+    display: inline;
+    margin-right: 1rem;
+}
+
+#roll-history-list {
+    font-size: 1.6rem;
+    font-weight: 500;
+    color: #fff;
+    display: inline;
+    word-wrap: break-word;
+}
